@@ -1,0 +1,43 @@
+@using EventEase.Models
+@namespace EventEase.Shared
+
+@* EventCard component: displays a single event's information. *@
+@inherits Microsoft.AspNetCore.Components.ComponentBase
+
+@code {
+    [Parameter]
+    public Event? Item { get; set; }
+}
+
+<div class="event-card">
+    <h3 class="event-name">@Item?.name</h3>
+    <p class="event-date"><strong>Date and Time:</strong> @Item?.date</p>
+    <p class="event-location"><strong>Location:</strong> @Item?.location</p>
+    <p class="event-description">@Item?.description</p>
+</div>
+
+<style>
+    .event-card {
+      background: #fff;
+      border: 1px solid #e6e6e6;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      margin-bottom: 1rem;
+    }
+
+    .event-name {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.1rem;
+    }
+
+    .event-description {
+      color: #444;
+      margin-bottom: 0.5rem;
+    }
+
+    .event-location {
+      font-size: 0.95rem;
+      color: #666;
+    }
+</style>

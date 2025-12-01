@@ -1,0 +1,81 @@
+@page "/registration"
+@using EventEase.Shared
+@using EventEase.Models
+@using Microsoft.AspNetCore.Components
+@inject ILogger<EventRegistration> Logger
+@inject IJSRuntime JS
+
+@*
+
+    I used CoPilot to generate the bases then I fixed the errors it mades
+
+*@
+
+<h3>Event Registration</h3>
+
+<EditForm Model="newEvent" OnValidSubmit="AddEvent">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="alert alert-danger" />
+
+    <h2>New Event:</h2>
+    <div>
+        <input @bind="newEvent.name" placeholder="Title" />
+
+    </div>
+    <div>
+        <input @bind="newEvent.description" placeholder="Description" />
+
+    </div>
+    <div>
+        <input @bind="newEvent.location" placeholder="Location" />
+
+    </div>
+    <div>
+        <input type="datetime-local" @bind="newEvent.date" @bind:format="yyyy-MM-ddTHH:mm:ss" />
+
+    </div>
+    <button type='submit' disabled="@saveInProgress">Add</button>
+    @if (saveInProgress==true){
+        <h2>Please wait, Save in Progress...</h2>
+    }
+
+
+</EditForm>
+
+
+
+<a href='/events'>All events</a>
+
+
+
+
+@code {
+    private List<Event> events = new();
+    private Event newEvent = new Event();
+    private bool saveInProgress=false;
+
+    private async Task AddEvent()
+    {
+        saveInProgress=true;
+        Event.getEventsAsync(JS);
+        Logger.LogInformation("saveInProgress:"+saveInProgress);
+        if (string.IsNullOrWhiteSpace(newEvent.name)){
+            saveInProgress=false;
+            return;
+        }
+        Logger.LogInformation("events.Count:"+Event.events.Count);
+        Event.addEvent(newEvent,JS);
+        Logger.LogInformation("events.Count:"+Event.events.Count);
+        await Event.SaveToLocalStorageAsync(JS);
+        if(SessionData.getCurrent(JS)!=null){
+            SessionData.getCurrent(JS).eventCounter+=1;
+            Logger.LogInformation("events created on this session :"+SessionData.getCurrent(JS).eventCounter);
+        }
+        newEvent = new Event();
+        saveInProgress=false;
+        Logger.LogInformation("saveInProgress:"+saveInProgress);
+    }
+    
+    
+   
+}
